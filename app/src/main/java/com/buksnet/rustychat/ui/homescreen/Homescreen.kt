@@ -1,8 +1,6 @@
 package com.buksnet.rustychat.ui.homescreen
 
 import androidx.compose.runtime.Composable
-
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -19,6 +17,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,17 +26,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-
+import androidx.navigation.NavController
+import com.buksnet.rustychat.interfaces.ApiClient
+import com.buksnet.rustychat.interfaces.ChatViewModel
 
 @Composable
-fun DrawServerIpInput() {
-    var text by remember { mutableStateOf("") }
+fun DrawServerIpInput(navController: NavController, chatViewModel: ChatViewModel) {
+    var text by remember { mutableStateOf("http://url.ru/") }
     var hasError by remember { mutableStateOf(false) }
 
+    val error by chatViewModel.error.collectAsState()
+    val connected by chatViewModel.connected.collectAsState()
+
     Box(
-        Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+        Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -48,19 +51,19 @@ fun DrawServerIpInput() {
             )
 
             Spacer(modifier = Modifier.height(15.dp))
-
             TextField(
                 modifier = Modifier.fillMaxWidth(0.9f),
                 value = text,
                 onValueChange = {
-                    hasError=false
+                    hasError = false
                     text = it
-                                },
+                },
                 label = { Text("IP либо доменное имя сервера") }
             )
             if (hasError) {
                 Text(
-                    text = "Ошибка подключения! \nПроверьте корректность введённых данных!",
+                    text = "$text не является корректным адресом сервера!" +
+                            "\nПроверьте корректность введённых данных!",
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier
@@ -73,8 +76,9 @@ fun DrawServerIpInput() {
 
             Button(
                 onClick = {
-                    hasError = true
-                    // TODO: добавить переход на второй экран (чаты)
+                    ApiClient.init(text) // Передаём введённый URL в обработчик API-запросов
+                    chatViewModel.updateApi()
+                    chatViewModel.loadChats(userId = 2)
                 },
                 shape = CircleShape,
                 modifier = Modifier.size(80.dp),
@@ -84,6 +88,15 @@ fun DrawServerIpInput() {
                     contentDescription = "Подключиться",
                     modifier = Modifier.size(60.dp)
                 )
+            }
+        }
+        LaunchedEffect(connected) {
+            if (connected) navController.navigate("chat_list")
+        }
+
+        LaunchedEffect(error) {
+            if (error != null) {
+                hasError = true
             }
         }
     }

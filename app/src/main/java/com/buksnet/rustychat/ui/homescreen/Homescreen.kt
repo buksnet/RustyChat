@@ -1,6 +1,5 @@
 package com.buksnet.rustychat.ui.homescreen
 
-import androidx.compose.runtime.Composable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -9,14 +8,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -78,7 +78,7 @@ fun DrawServerIpInput(navController: NavController, chatViewModel: ChatViewModel
                 onClick = {
                     ApiClient.init(text) // Передаём введённый URL в обработчик API-запросов
                     chatViewModel.updateApi()
-                    chatViewModel.loadChats(userId = 2)
+                    chatViewModel.loadChats(userId = 2) // TODO: Добавить экран входа
                 },
                 shape = CircleShape,
                 modifier = Modifier.size(80.dp),

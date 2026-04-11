@@ -6,21 +6,25 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.ui.Modifier
-import com.buksnet.rustychat.ui.homescreen.DrawServerIpInput
-import com.buksnet.rustychat.ui.theme.RustyChatTheme
-import androidx.navigation.compose.rememberNavController
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import com.buksnet.rustychat.ui.chat.DrawChatList
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.ui.Modifier
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.buksnet.rustychat.interfaces.ApiClient
 import com.buksnet.rustychat.interfaces.ChatViewModel
+import com.buksnet.rustychat.ui.chat.DrawChatList
+import com.buksnet.rustychat.ui.chat.DrawChatScreen
+import com.buksnet.rustychat.ui.homescreen.DrawServerIpInput
+import com.buksnet.rustychat.ui.theme.RustyChatTheme
 
 
 class MainActivity : ComponentActivity() {
@@ -41,6 +45,7 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier
                             .fillMaxSize()
                             .windowInsetsPadding(WindowInsets.statusBars)
+                            .windowInsetsPadding(WindowInsets.navigationBars)
                     ) {
                         val chatViewModel = ChatViewModel()
 
@@ -53,10 +58,15 @@ class MainActivity : ComponentActivity() {
                                 DrawChatList(navController, chatViewModel)
                             }
                             composable(
-                                "chat_screen",
-                            ) {
-                                backStackEntry ->
-                                val chatId = backStackEntry.arguments?.getString("chatId")
+                                "chat_screen/{chatID}",
+                                arguments = listOf(navArgument("chatID") { type = NavType.IntType })
+                            ) { backStackEntry ->
+                                val chatID = backStackEntry.arguments?.getInt("chatID") ?: return@composable
+                                DrawChatScreen(
+                                    navController = navController,
+                                    chatViewModel = chatViewModel,
+                                    chatID = chatID
+                                )
                             }
                         }
                     }

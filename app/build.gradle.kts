@@ -67,17 +67,15 @@ dependencies {
     debugImplementation(libs.androidx.ui.test.manifest)
 
     // Retrofit
-    //noinspection UseTomlInstead
-    implementation("com.squareup.retrofit2:retrofit:2.11.0")
-    //noinspection UseTomlInstead
-    implementation("com.squareup.retrofit2:converter-kotlinx-serialization:2.11.0")
+    implementation(libs.retrofit.v2110)
+    implementation(libs.converter.kotlinx.serialization.v2110)
 
     // kotlinx.serialization
     implementation(libs.kotlinx.serialization.json)
 
     // viewmodel
     //noinspection GradleDependency
-    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0")
+    implementation(libs.androidx.lifecycle.viewmodel.ktx)
 }
 
 // TODO: Перенести приложение на более современный стек, решить проблемы с устаревшими зависимостями
